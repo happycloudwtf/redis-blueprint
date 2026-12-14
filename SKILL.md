@@ -10,6 +10,8 @@ license: MIT
 
 Inspect the application, authoritative storage, existing configuration and measured bottleneck or coordination need. Compare no Redis, query/index improvements, local cache, SQL, and a dedicated broker as applicable. Record the decision even when Redis is not needed. For each candidate, ask what happens if a key expires, is evicted, is stale, is lost on failover, or Redis is unreachable.
 
+Keep discovery proportional: inspect only the affected workload, key family, and its source-of-truth path. Load SQL Query, Database Operations, or Event Architecture only if the selected workload depends on that boundary; do not inventory unrelated Redis keys or recursively load every linked skill.
+
 - **Rebuildable cache:** identify source of truth, freshness limit, cost of rebuild, and how the source survives a cold cache. Do not cache sensitive or authorization-dependent responses across users/tenants.
 - **Sessions, rate limits or idempotency:** define expiry and revocation, atomicity boundaries, and an explicit per-endpoint decision to reject, degrade, or continue when Redis is unavailable. Do not use an evictable key as the only guarantee against repeating an irreversible action.
 - **Messaging and queues:** distinguish transient Pub/Sub from a retained stream or dedicated broker. Set delivery, retention, acknowledgments, retries, duplicate handling, and recovery expectations. Do not assume persistence, replication or a consumer group provides exactly-once execution. Use [Event Architecture](https://github.com/happycloudwtf/event-architecture-blueprint/blob/main/SKILL.md) for delivery contracts.
@@ -25,7 +27,11 @@ Identify environment, engine/provider/version, topology, private access path, TL
 
 For clustered deployments, verify slot constraints before relying on multi-key atomicity. Check client deadlines and bounded retries; retry only operations safe to repeat after an ambiguous timeout. Do not use TTL as a substitute for a deletion policy covering replicas, backups, and derived copies.
 
+Use [Performance](https://github.com/happycloudwtf/performance-blueprint/blob/main/SKILL.md) only if a generated workload is needed; approval to change Redis does not authorize load testing. When restoring an authoritative source, plan how to isolate or rebuild stale Redis data and verify it before reopening dependent traffic.
+
 ## 4. Save the contract and recover it after a reset
+
+In read-only or advice-only mode, leave project records and systems unchanged and report suggested updates with evidence instead.
 
 Update the existing runbook and key catalog immediately when a decision or meaningful finding is confirmed. If none exists and project edits are in scope, adapt [the Redis record template](assets/redis-record.template.md). Link exact paths from the existing documentation index or agent entry point, including the SQL tables/migrations where they are authoritative. Keep observations, approved decisions and pending checks distinct. Record the approved role/access process, evidence date, owner, and next action. Keep restricted endpoints in approved private documentation; store credentials only via approved secret or identity mechanisms. Never include credential-bearing URIs, raw key values, or customer data. If no safe record is writable, report that persistence is blocked and ask where to save it.
 
